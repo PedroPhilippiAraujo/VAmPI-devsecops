@@ -44,7 +44,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Instalar Trivy
         run: |
-          curl -sSL https://github.com/aquasecurity/trivy/releases/download/v0.56.2/trivy_0.56.2_Linux-64bit.tar.gz | tar xz trivy
+          curl -fsSL -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.70.0/trivy_0.70.0_Linux-64bit.tar.gz
+          echo "8b4376d5d6befe5c24d503f10ff136d9e0c49f9127a4279fd110b727929a5aa9  trivy.tgz" | sha256sum -c -
+          tar xzf trivy.tgz trivy
           ./trivy --version
       - name: Analisar dependências
         run: |
@@ -64,7 +66,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Instalar Trivy
         run: |
-          curl -sSL https://github.com/aquasecurity/trivy/releases/download/v0.56.2/trivy_0.56.2_Linux-64bit.tar.gz | tar xz trivy
+          curl -fsSL -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.70.0/trivy_0.70.0_Linux-64bit.tar.gz
+          echo "8b4376d5d6befe5c24d503f10ff136d9e0c49f9127a4279fd110b727929a5aa9  trivy.tgz" | sha256sum -c -
+          tar xzf trivy.tgz trivy
+          ./trivy --version
       - name: Analisar Dockerfile e compose
         run: |
           mkdir -p reports
