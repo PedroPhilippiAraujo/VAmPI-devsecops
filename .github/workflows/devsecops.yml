@@ -36,3 +36,41 @@ jobs:
         with:
           name: report-secrets
           path: reports/
+
+  sca:
+    name: SCA (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Trivy
+        run: |
+          curl -sSL https://github.com/aquasecurity/trivy/releases/download/v0.56.2/trivy_0.56.2_Linux-64bit.tar.gz | tar xz trivy
+          ./trivy --version
+      - name: Analisar dependências
+        run: |
+          mkdir -p reports
+          ./trivy fs . --scanners vuln --list-all-pkgs \
+            --format json --output reports/trivy-sca.json --exit-code 0
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-sca
+          path: reports/
+
+  iac:
+    name: IaC Scanning (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Trivy
+        run: |
+          curl -sSL https://github.com/aquasecurity/trivy/releases/download/v0.56.2/trivy_0.56.2_Linux-64bit.tar.gz | tar xz trivy
+      - name: Analisar Dockerfile e compose
+        run: |
+          mkdir -p reports
+          ./trivy config . --format json --output reports/trivy-iac.json --exit-code 0
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-iac
+          path: reports/
