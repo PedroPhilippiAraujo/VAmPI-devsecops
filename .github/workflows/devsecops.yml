@@ -1,0 +1,38 @@
+name: DevSecOps
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret Detection (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # baixa o histórico inteiro, não só o último commit
+
+      - name: Instalar Gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks version
+
+      - name: Rodar Gitleaks no histórico
+        run: |
+          mkdir -p reports
+          ./gitleaks detect --source . \
+            --report-format json --report-path reports/gitleaks.json \
+            --exit-code 0 --verbose
+
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-secrets
+          path: reports/
