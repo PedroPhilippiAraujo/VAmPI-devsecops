@@ -1,0 +1,41 @@
+rules:
+  - id: vampi-sql-montado-com-string
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL montado com f-string, % ou concatenação e executado via text().
+      Use parâmetros vinculados, ex.: text("... WHERE username = :u"), {"u": username}.
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+    pattern-either:
+      - pattern: $S.execute(text(f"..."), ...)
+      - pattern: |
+          $Q = f"..."
+          ...
+          $S.execute(text($Q), ...)
+      - pattern: |
+          $Q = "..." % $X
+          ...
+          $S.execute(text($Q), ...)
+      - pattern: |
+          $Q = "..." + $X
+          ...
+          $S.execute(text($Q), ...)
+
+  - id: vampi-secret-key-fixa
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SECRET_KEY literal no código. Ela assina os JWTs; quem lê o repositório
+      forja tokens de qualquer usuário. Leia de variável de ambiente.
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+    pattern: $C['SECRET_KEY'] = "..."
+
+  - id: vampi-debug-ativado
+    languages: [python]
+    severity: WARNING
+    message: Servidor iniciado com debug=True (expõe stack traces e o debugger do Werkzeug).
+    metadata:
+      cwe: "CWE-489: Active Debug Code"
+    pattern: $APP.run(..., debug=True, ...)
