@@ -1,0 +1,12 @@
+excecoes:
+  - id: EXC-001
+    categoria: secrets
+    alvo: "c300e2bc404937458308545ec1ea944972f2e865:openapi_specs/openapi3.yml:jwt:181"
+    justificativa: >-
+      JWT de exemplo na documentação OpenAPI. O campo exp vale 2022-12-04 13:30 UTC
+      (expirou 60 s após a emissão) e o sub é um usuário de seed do banco local.
+    risco_residual: >-
+      O token foi assinado com a SECRET_KEY fixa ('random'), o que revela a chave.
+      Esse risco é tratado separadamente (achado SAST vampi-secret-key-fixa).
+    controles: "Gitleaks continua ativo; a exceção vale só para este fingerprint."
+    revisar_ate: 2027-03-01

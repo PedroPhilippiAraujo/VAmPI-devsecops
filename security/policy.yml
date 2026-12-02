@@ -1,0 +1,15 @@
+# Política de bloqueio do pipeline DevSecOps
+# Para cada categoria: quais severidades REPROVAM o pipeline
+# (a menos que exista uma exceção válida em exceptions.yml).
+# Qualquer falha operacional (relatório ausente/inválido) SEMPRE reprova.
+bloquear:
+  # Qualquer segredo detectado bloqueia: não existe "segredo de baixa severidade".
+  secrets: [SECRET]
+  # Dependências: só CRITICAL e HIGH bloqueiam; MEDIUM/LOW viram backlog.
+  sca: [CRITICAL, HIGH]
+  # Infraestrutura: CRITICAL e HIGH bloqueiam.
+  iac: [CRITICAL, HIGH]
+  # SAST: regras com severidade ERROR bloqueiam; WARNING é revisado manualmente.
+  sast: [ERROR]
+  # DAST: alertas High e Medium do ZAP bloqueiam; Low/Info não.
+  dast: [HIGH, MEDIUM]
