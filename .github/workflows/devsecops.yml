@@ -111,7 +111,7 @@ jobs:
       - name: Construir e subir a aplicação
         run: |
           docker build -t vampi:ci .
-          docker run -d --name vampi -p 5000:5000 -e tokentimetolive=3600 \ 
+          docker run -d --name vampi -p 5000:5000 -e tokentimetolive=3600 \
           -e SECRET_KEY="$(openssl rand -hex 32)" vampi:ci
 
       - name: Esperar a app e popular o banco
