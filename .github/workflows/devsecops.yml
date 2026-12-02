@@ -101,3 +101,54 @@ jobs:
         with:
           name: report-sast
           path: reports/
+
+  dast:
+    name: DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir e subir a aplicação
+        run: |
+          docker build -t vampi:ci .
+          docker run -d --name vampi -p 5000:5000 -e tokentimetolive=3600 vampi:ci
+
+      - name: Esperar a app e popular o banco
+        run: |
+          for i in $(seq 1 30); do curl -sf http://localhost:5000/ && break; sleep 2; done
+          curl -sf http://localhost:5000/createdb
+
+      - name: Autenticar e obter JWT
+        run: |
+          TOKEN=$(curl -sf -X POST http://localhost:5000/users/v1/login \
+            -H "Content-Type: application/json" \
+            -d '{"username":"name1","password":"pass1"}' | jq -r .auth_token)
+          test -n "$TOKEN" && test "$TOKEN" != "null"
+          echo "::add-mask::$TOKEN"
+          echo "ZAP_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          curl -s -o /dev/null -w "GET /me com token -> %{http_code}\n" \
+            -H "Authorization: Bearer $TOKEN" http://localhost:5000/me
+
+      - name: Rodar ZAP API Scan
+        run: |
+          mkdir -p reports && chmod 777 reports
+          cp openapi_specs/openapi3.yml reports/
+          set +e
+          docker run --rm --network host -v "$PWD/reports:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER=Authorization \
+            -e ZAP_AUTH_HEADER_VALUE="Bearer $ZAP_TOKEN" \
+            ghcr.io/zaproxy/zaproxy:2.16.1 \
+            zap-api-scan.py -t /zap/wrk/openapi3.yml -f openapi -J zap.json -r zap.html
+          echo $? > reports/zap-exit-code.txt
+          echo "ZAP terminou com código $(cat reports/zap-exit-code.txt)"
+          rm -f reports/openapi3.yml
+
+      - name: Guardar log de acessos da app
+        if: always()
+        run: docker logs vampi > reports/app-access.log 2>&1 || true
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-dast
+          path: reports/
