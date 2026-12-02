@@ -138,7 +138,7 @@ jobs:
             -e ZAP_AUTH_HEADER=Authorization \
             -e ZAP_AUTH_HEADER_VALUE="Bearer $ZAP_TOKEN" \
             ghcr.io/zaproxy/zaproxy:2.16.1 \
-            zap-api-scan.py -t /zap/wrk/openapi3.yml -f openapi -J zap.json -r zap.html
+            zap-api-scan.py -t /zap/wrk/openapi3.yml -f openapi -J zap.json -r zap.html -z "-config scanner.injectable=19 -config scanner.maxScanDurationInMins=20 -config scanner.maxRuleDurationInMins=3"
           echo $? > reports/zap-exit-code.txt
           echo "ZAP terminou com código $(cat reports/zap-exit-code.txt)"
           rm -f reports/openapi3.yml
@@ -152,3 +152,20 @@ jobs:
         with:
           name: report-dast
           path: reports/
+  
+  gate:
+    name: Gate de segurança
+    runs-on: ubuntu-latest
+    needs: [secrets, sca, iac, sast, dast]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: report-*
+          merge-multiple: true
+          path: reports
+      - name: Instalar dependência do gate
+        run: pip install pyyaml==6.0.2
+      - name: Aplicar política
+        run: python scripts/gate.py --reports reports --policy security/policy.yml --exceptions security/exceptions.yml
