@@ -79,3 +79,24 @@ jobs:
         with:
           name: report-iac
           path: reports/
+  
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Semgrep
+        run: pip install semgrep==1.187.0
+      - name: Rodar Semgrep
+        run: |
+          mkdir -p reports
+          semgrep scan --config p/python --config p/flask --config p/jwt \
+            --metrics=off --json --output reports/semgrep.json .
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-sast
+          path: reports/
