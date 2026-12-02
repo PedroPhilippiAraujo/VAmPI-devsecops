@@ -10,3 +10,17 @@ excecoes:
       Esse risco é tratado separadamente (achado SAST vampi-secret-key-fixa).
     controles: "Gitleaks continua ativo; a exceção vale só para este fingerprint."
     revisar_ate: 2027-03-01
+
+  - id: EXC-002
+    categoria: iac
+    alvo: "DS-0025"
+    justificativa: >-
+      'apk add' sem --no-cache ocorre apenas no estágio builder (linha 2), descartado
+      no build multi-stage; a imagem final copia só /usr/local/lib e /usr/local/bin.
+      Verificado: docker run --rm --entrypoint sh vampi -c "which bash nano g++" não encontra nada.
+      A regra trata de tamanho de imagem, não de exposição.
+    risco_residual: >-
+      Nenhum na imagem final. Limitação: a exceção é pelo ID da regra, então também
+      cobriria um DS-0025 futuro no estágio final; por isso tem prazo curto de revisão.
+    controles: "Trivy IaC continua ativo; revisão manual do Dockerfile em todo PR."
+    revisar_ate: 2027-01-31
