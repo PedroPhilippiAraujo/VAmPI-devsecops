@@ -90,7 +90,7 @@ jobs:
           python-version: "3.12"
       - name: Instalar Semgrep
         run: pip install semgrep==1.187.0
-            - name: Rodar Semgrep
+      - name: Rodar Semgrep
         run: |
           mkdir -p reports
           semgrep scan --config p/python --config p/flask --config p/jwt \
